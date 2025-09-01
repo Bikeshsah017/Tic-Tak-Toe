@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .cell {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease-in-out;
+        }
+        .cell:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .cell.x {
+            color: #38bdf8; /* sky-500 */
+        }
+        .cell.o {
+            color: #f472b6; /* pink-400 */
+        }
+        .winning-cell {
+            animation: bounce 0.8s ease-in-out;
+        }
+        @keyframes bounce {
+            0%, 100% {
+                transform: scale(1);
+                background-color: #22c55e; /* green-500 */
+            }
+            50% {
+                transform: scale(1.1);
+                background-color: #86efac; /* green-300 */
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen">
+
+    <main class="text-center bg-gray-800 p-6 sm:p-8 rounded-2xl shadow-2xl max-w-md w-full mx-4">
+        <h1 class="text-4xl sm:text-5xl font-bold mb-4 text-sky-400">Tic-Tac-Toe</h1>
+        <h2 id="status" class="text-lg sm:text-xl mb-6 h-8 transition-all duration-300">Player X's turn</h2>
+
+        <!-- Game Board -->
+        <div id="board" class="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+            <div data-cell-index="0" class="cell w-20 h-20 sm:w-24 sm:h-24 bg-gray-900 rounded-lg flex items-center justify-center text-5xl sm:text-6xl font-bold cursor-pointer"></div>
+            <div data-cell-index="1" class="cell w-20 h-20 sm:w-24 sm:h-24 bg-gray-900 rounded-lg flex items-center justify-center text-5xl sm:text-6xl font-bold cursor-pointer"></div>
+            <div data-cell-index="2" class="cell w-20 h-20 sm:w-24 sm:h-24 bg-gray-900 rounded-lg flex items-center justify-center text-5xl sm:text-6xl font-bold cursor-pointer"></div>
+            <div data-cell-index="3" class="cell w-20 h-20 sm:w-24 sm:h-24 bg-gray-900 rounded-lg flex items-center justify-center text-5xl sm:text-6xl font-bold cursor-pointer"></div>
+            <div data-cell-index="4" class="cell w-20 h-20 sm:w-24 sm:h-24 bg-gray-900 rounded-lg flex items-center justify-center text-5xl sm:text-6xl font-bold cursor-pointer"></div>
+            <div data-cell-index="5" class="cell w-20 h-20 sm:w-24 sm:h-24 bg-gray-900 rounded-lg flex items-center justify-center text-5xl sm:text-6xl font-bold cursor-pointer"></div>
+            <div data-cell-index="6" class="cell w-20 h-20 sm:w-24 sm:h-24 bg-gray-900 rounded-lg flex items-center justify-center text-5xl sm:text-6xl font-bold cursor-pointer"></div>
+            <div data-cell-index="7" class="cell w-20 h-20 sm:w-24 sm:h-24 bg-gray-900 rounded-lg flex items-center justify-center text-5xl sm:text-6xl font-bold cursor-pointer"></div>
+            <div data-cell-index="8" class="cell w-20 h-20 sm:w-24 sm:h-24 bg-gray-900 rounded-lg flex items-center justify-center text-5xl sm:text-6xl font-bold cursor-pointer"></div>
+        </div>
+
+        <!-- Restart Button -->
+        <button id="restartButton" class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+            Restart Game
+        </button>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const statusDisplay = document.getElementById('status');
+            const board = document.getElementById('board');
+            const restartButton = document.getElementById('restartButton');
+            const cells = document.querySelectorAll('[data-cell-index]');
+
+            let gameActive = true;
+            let currentPlayer = 'X';
+            let gameState = ["", "", "", "", "", "", "", "", ""];
+
+            const winningMessage = () => `Player ${currentPlayer} has won!`;
+            const drawMessage = () => `Game ended in a draw!`;
+            const currentPlayerTurn = () => `Player ${currentPlayer}'s turn`;
+
+            const winningConditions = [
+                [0, 1, 2],
+                [3, 4, 5],
+                [6, 7, 8],
+                [0, 3, 6],
+                [1, 4, 7],
+                [2, 5, 8],
+                [0, 4, 8],
+                [2, 4, 6]
+            ];
+
+            function handleCellPlayed(clickedCell, clickedCellIndex) {
+                gameState[clickedCellIndex] = currentPlayer;
+                clickedCell.innerHTML = currentPlayer;
+                if (currentPlayer === 'X') {
+                    clickedCell.classList.add('x');
+                } else {
+                    clickedCell.classList.add('o');
+                }
+            }
+
+            function handlePlayerChange() {
+                currentPlayer = currentPlayer === "X" ? "O" : "X";
+                statusDisplay.innerHTML = currentPlayerTurn();
+            }
+
+            function handleResultValidation() {
+                let roundWon = false;
+                let winningCombo = [];
+                for (let i = 0; i <= 7; i++) {
+                    const winCondition = winningConditions[i];
+                    const a = gameState[winCondition[0]];
+                    const b = gameState[winCondition[1]];
+                    const c = gameState[winCondition[2]];
+                    if (a === '' || b === '' || c === '') {
+                        continue;
+                    }
+                    if (a === b && b === c) {
+                        roundWon = true;
+                        winningCombo = winCondition;
+                        break;
+                    }
+                }
+
+                if (roundWon) {
+                    statusDisplay.innerHTML = winningMessage();
+                    gameActive = false;
+                    winningCombo.forEach(index => {
+                        cells[index].classList.add('winning-cell', 'text-white');
+                    });
+                    return;
+                }
+
+                const roundDraw = !gameState.includes("");
+                if (roundDraw) {
+                    statusDisplay.innerHTML = drawMessage();
+                    gameActive = false;
+                    return;
+                }
+
+                handlePlayerChange();
+            }
+
+            function handleCellClick(clickedCellEvent) {
+                const clickedCell = clickedCellEvent.target;
+                const clickedCellIndex = parseInt(clickedCell.getAttribute('data-cell-index'));
+
+                if (gameState[clickedCellIndex] !== "" || !gameActive) {
+                    return;
+                }
+
+                handleCellPlayed(clickedCell, clickedCellIndex);
+                handleResultValidation();
+            }
+
+            function handleRestartGame() {
+                gameActive = true;
+                currentPlayer = "X";
+                gameState = ["", "", "", "", "", "", "", "", ""];
+                statusDisplay.innerHTML = currentPlayerTurn();
+                cells.forEach(cell => {
+                    cell.innerHTML = "";
+                    cell.classList.remove('x', 'o', 'winning-cell', 'text-white');
+                });
+            }
+
+            // Initial setup
+            statusDisplay.innerHTML = currentPlayerTurn();
+            cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+            restartButton.addEventListener('click', handleRestartGame);
+        });
+    </script>
+</body>
+</html>
